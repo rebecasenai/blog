@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+
+<div class="perfil">
+    <img src="../static/uploads/{{ foto}}" class="foto-perfil" >
+    <h2>Olá, {{ nome }}!</h2>
+    <hr>
+    <h3>Edite suas informações:</h3>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form action="/perfil" method="post" enctype="multipart/form-data">
+        <label>Nome do usuário:</label>
+        <input type="text" name="nome" value="{{ nome }}" required>
+        
+        <label>User:</label>
+        <input type="text" name="user" value="{{ user}}" required>
+        
+        <label>Foto de perfil:</label>
+        <input type="file" name="foto" accept="image/png, image/jpg, image/jpeg, image/webp">
+        
+        <a href="/usuario/nova_senha"><button type="button">Alterar senha</button></a>
+
+        <button type="submit">Salvar alterações</button>
+    </form>
+</div>
+
+{% endblock %}

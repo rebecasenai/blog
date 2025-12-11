@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+    <div class="inicio">
+        
+        <div class="col-centro">
+            {% if 'user' in session %}
+            <div class="form-post">
+                <form action="{{ url_for('editarpost', idPost=post.idPost) if post else url_for('novopost') }}" method="POST">
+
+            
+                    <p>Olá, {{ session ['user'] }} O que gostaria de postar?</p>
+                    <img src="../static/uploads/{{session['foto'] }}" class="foto-usuario">
+
+
+                    <input type="text" id="titulo" name="titulo" placeholder="Título" value="{{ post.titulo if post else '' }}" required>
+                    <textarea name="conteudo" placeholder="Escreva aqui..." required>{{ post.conteudo if post else '' }}</textarea>
+                    <input type="hidden" name="idUsuario" value="1">
+                    <button type="submit">{{ 'Salvar alterações' if post else 'Postar' }}</button>
+                </form>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="alert">
+                            {% for message in messages %}
+                                {{ message }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+            {% endif %}
+
+            <div class="feed">
+                {% if not postagens %}
+                <p>Nenhuma postagem ainda! Volte mais tarde.</p>
+                {% else %}
+                {% for post in postagens %}
+                <div class="post">
+                    <div class="post-header">
+                        
+                            <img src="../static/uploads/{{ post.foto }}" alt="Foto de {{ post.user }}" class="user-photo">
+                       
+                        <div class="user-info">
+                            <p class="username"><strong>{{ post.user if post.user else 'Usuário desconhecido' }}</strong> disse:</p>
+                            <span class="post-date">
+                            {% if post.dataPost %}
+                                {{ post.dataPost.strftime('%d/%m/%Y às %H:%M') }}
+                            {% else %}
+                                Data não disponível
+                            {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <h2>{{ post.titulo if post.titulo else 'Sem título' }}</h2>
+                        <p>{{ post.conteudo if post.conteudo else 'Sem conteúdo' }}</p>
+                    </div>
+                    {% if post.idUsuario == session.get('idUsuario') or 'admin' in session %}
+                    <div class="post-actions">
+
+                        {% if 'user' in session %}
+                        <a href="/editarpost/{{ post.idPost }}" class="btn-edit"><i class="fa-solid fa-pen-to-square"></i></a>
+                        {% endif %}
+                        <a href="/excluirpost/{{ post.idPost }}" class="btn-delete" onclick="return confirm('Tem certeza que deseja excluir esta postagem?');">
+                            <i class="fa-solid fa-trash"></i> </a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    
+    </div>
+{% endblock %}

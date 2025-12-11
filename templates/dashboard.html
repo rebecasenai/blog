@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+
+<div id="dashboard">
+    <div id="dados">
+        <p><i class="fa-regular fa-user"></i> Total de Usuários: {{ total_usuarios[0] if total_usuarios else 0 }}</p>
+        <p><i class="fa-regular fa-file"></i> Total de POSTS: {{ total_posts[0] if total_posts else 0 }}</p>
+    </div>
+
+    <div id="info">
+        <!-- TABELA DE USUÁRIOS -->
+        <div class="col-info">
+            <h3>Usuários</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ações</th>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>User</th>
+                        <th>Senha</th>
+                        <th>Data de Cadastro</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if usuarios %}
+                        {% for u in usuarios %}
+                        <tr>
+                            <td>
+                                <a href="/usuario/excluir/{{ u.idUsuario }}" onclick="return confirm('Tem certeza?');">
+                                    <button class="btn-delete">Desativar</button>
+                                </a>
+                            </td>
+                            <td>{{ u.idUsuario }}</td>
+                            <td>{{ u.nome }}</td>
+                            <td>{{ u.user }}</td>
+                            <td>
+                            <a href="/usuario/resetar/{{ u.idUsuario }}" onclick="return confirm('Resetar senha para 1234?');" style="text-decoration:none;">
+                            <button class="btn-reset">Resetar Senha</button>
+                            </a>
+                            </td>
+                            <td>{{ u.dataCadastro.strftime("%d/%m/%y") }}</td>
+                            <td>
+                                <a href="/usuario/status/{{ u.idUsuario }}">
+                                    <button class="btn-status">{{ "Banir" if u.ativo else "Reativar" }}</button>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align:center;">Nenhum usuário cadastrado!</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TABELA DE POSTS -->
+        <div class="col-info">
+            <h3>Posts</h3>
+            {% if posts %}
+                {% for p in posts %}
+                <div style="padding:10px;background:#29212e;margin-bottom:10px;border-radius:8px;">
+                    <p><strong>{{ p.titulo }}</strong></p>
+                    <p>{{ p.conteudo | truncate(50) }}</p>
+                    <a href="/excluirpost/{{ p.idPost }}" onclick="return confirm('Tem certeza?');">
+                        <button class="btn-delete">🗑️ Excluir</button>
+                    </a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align:center;">Nenhum post cadastrado!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
